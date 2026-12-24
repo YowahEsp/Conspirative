@@ -423,7 +423,7 @@ const DIA       = 864e5;
 const CACHE_TTL = 30 * 60 * 1000;   // no se vuelve a pedir una fuente antes de 30 min
 const CACHE_MAX = 7 * DIA;          // si una fuente cae, se usan sus últimas noticias (máx. 7 días)
 const ESPERA    = 12000;
-const CACHE_PRE = 'consp_v2_';      // cambiar el número si se modifica el filtro
+const CACHE_PRE = 'consp_v3_';      // cambiar el número si se modifica el filtro
 
 /* ===== FUENTES (comprobadas el 24-12-2026) =====
    tipo       alternativa | desmentido   (en las API se decide por el medio)
@@ -499,11 +499,12 @@ const FALSOS = new RegExp([
 const RUIDO = lista(`futbol | football | soccer | basketball | baloncesto | nba | nfl | mlb | laliga | champions | premier league | goles | goals? scored | manchester united | man united | man utd | real madrid | f1
   | videojuegos? | video ?games? | gameplay | playstation | ps[45] | xbox | nintendo | steam | roblox | fortnite | marvel | dc comics | anime | manga | cosplay
   | netflix | hbo | disney\\+? | hulu | prime video | movistar | paramount | peliculas? | largometraje | movies? | box office | trailers? | teaser | taquilla | season \\d+ | temporada \\d+ | episodes? | showrunner | sitcom | sci-fi | thriller | us release | box set | ciencia ficcion
+  | hard rock | heavy metal | rock band | guitarists? | guitarristas? | setlist | discografia | discography | live album | banda de rock
   | high bay | led lights?(?:ing)? | lamps? | lamparas? | xrp | ripple | dogecoin | memecoins? | altcoins? | token | slots? | casino | horoscopo
   | black friday | descuentos? | gift guide | quiz | crossword | crucigrama | wordle | fan theor(?:y|ies) | torrent | npm | pypi | github`);
 
-// Prensa de cine y televisión
-const CARTELERA = /^(?:deadline|variety|the hollywood reporter|collider|screen ?rant|indiewire|espinof|sensacine|fotogramas)/;
+// Prensa de cine, televisión y música
+const CARTELERA = /^(?:louder|loudwire|blabbermouth|kerrang|nme|billboard|rolling stone|pitchfork|deadline|variety|the hollywood reporter|collider|screen ?rant|indiewire|espinof|sensacine|fotogramas)/;
 
 // Entradas de los medios especializados que no son noticias.
 const RELLENO = /open thread|recipe|christmas message|archive .* is here|patreon|sorteo|giveaway|newsletter signup/;
@@ -539,6 +540,20 @@ function esTematica(a, f, lang) {
   if (f.secciones && f.secciones.test(plano(a.secciones))) return true;
   return puntos >= f.min;
 }
+
+// Las API cuelan artículos en otro idioma (o en otro alfabeto) y enlaces que solo llevan a un aviso de cookies.
+const FUNC = {
+  es: /(?<![a-z])(?:el|la|los|las|de|del|que|un|una|por|con|en|para|su|se|es)(?![a-z])/g,
+  en: /(?<![a-z])(?:the|of|and|to|in|is|with|for|that|from|on|this|are|by|was)(?![a-z])/g
+};
+function idiomaCorrecto(a, lang) {
+  const t = plano(`${a.title} ${a.description}`);
+  const letras = (t.match(/\p{L}/gu) || []).length, latinas = (t.match(/[a-zñ]/g) || []).length;
+  if (latinas < letras * .7) return false;
+  const n = l => (t.match(FUNC[l]) || []).length;
+  return n(lang) >= n(lang === 'es' ? 'en' : 'es');
+}
+const enlaceUtil = u => !/^https?:\/\/consent\./i.test(u);
 
 const tipoDe = (f, medio) => f.tipo || (VERIFICADORES.test(plano(medio)) ? 'desmentido' : 'prensa');
 /* ===== FIN DEL FILTRO ===== */
@@ -662,7 +677,8 @@ async function cargarFuente(f, lang) {
     const crudas = await (f.api ? bajarAPI(f, lang) : bajarRSS(f));
     const data = crudas.filter(a =>
       a.title && a.url && a.publishedAt && !/\[removed\]/i.test(a.title) &&
-      Date.now() - a.publishedAt < f.dias * DIA && esTematica(a, f, lang));
+      Date.now() - a.publishedAt < f.dias * DIA && esTematica(a, f, lang) &&
+      (!f.api || (idiomaCorrecto(a, lang) && enlaceUtil(a.url))));
     cache.set(k, data);
     return { f, estado: 'ok', data };
   } catch (e) {
