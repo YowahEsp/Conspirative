@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Noticias sobre Conspiraciones y Teorías Alternativas</title>
+<meta name="description" content="Agregador de noticias sobre conspiraciones, ovnis y teorías alternativas, en español e inglés, con el origen de cada noticia indicado.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -147,11 +148,8 @@ border: 1px dashed rgba(56, 139, 253, 0.5);
 
 .column-en {
 background: var(--column-bg-en);
-display: none;
 border: 1px dashed rgba(248, 81, 73, 0.5);
 }
-
-.show-both .column-en { display: block; }
 .column-header {
 display: flex;
 align-items: center;
@@ -212,16 +210,6 @@ font-size: 1rem;
 line-height: 1.3;
 margin-bottom: 6px;
 font-family: 'Special Elite', cursive;
-}
-
-.authenticity-badge {
-background: var(--accent);
-color: #000;
-font-size: 0.6rem;
-padding: 2px 5px;
-border-radius: 3px;
-margin-left: 5px;
-font-family: 'Share Tech Mono', monospace;
 }
 
 .source {
@@ -353,407 +341,498 @@ body { padding: 30px 15px; }
 header h1 { font-size: 2.5rem; }
 .column-header h2 { font-size: 1.3rem; }
 .news-grid { grid-template-columns: repeat(2, 1fr); }
-}</style>
+}
+
+/* ===== ETIQUETAS DE ORIGEN, ESTADO DE FUENTES Y AJUSTES ===== */
+[hidden] { display: none !important; }
+.tipo {
+display: inline-block;
+font-size: .68rem;
+line-height: 1.3;
+padding: 1px 6px;
+border-radius: 3px;
+border: 1px solid currentColor;
+white-space: nowrap;
+}
+.tipo-alternativa { color: #ffb454; }
+.tipo-prensa { color: #79c0ff; }
+.tipo-desmentido { color: #7ee787; }
+header .leyenda { font-size: .75rem; margin-top: 10px; line-height: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+.titular { color: var(--text) !important; font-weight: inherit !important; font-size: inherit !important; text-transform: none !important; letter-spacing: normal !important; }
+.card { overflow-wrap: anywhere; }
+.news-grid > .loading, .news-grid > .error-message { grid-column: 1 / -1; }
+.estado-fuentes { max-width: 1400px; margin: 0 auto 20px; color: var(--muted); font-size: .8rem; }
+.estado-fuentes summary { cursor: pointer; padding: 6px 0; }
+.estado-fuentes ul { list-style: none; padding-left: 14px; }
+.estado-fuentes .falla { color: var(--accent); }
+.load-more { margin-bottom: 80px; }
+@media (prefers-reduced-motion: reduce) { .blinking-text { animation: none; } .card, .card:hover { transition: none; transform: none; } }
+</style>
 
 </head>
 <body>
-<div class="classified-stamp">CLASIFICADO</div>
+<div class="classified-stamp" aria-hidden="true">CLASIFICADO</div>
 
 <header>
-<h1><i class="fas fa-eye"></i> Noticias sobre Conspiraciones y Teorías Alternativas</h1>
+<h1><i class="fas fa-eye" aria-hidden="true"></i> Noticias sobre Conspiraciones y Teorías Alternativas</h1>
 <p>Últimas novedades acerca de teorías conspirativas y enfoques alternativos</p>
-<p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">
-<i class="fas fa-shield-alt"></i> Todas las noticias provienen de fuentes legítimas y verificadas
+<p class="leyenda">
+<span class="linea"><span class="tipo tipo-alternativa">Fuente alternativa</span> medio especializado, sin contrastar</span>
+<span class="linea"><span class="tipo tipo-prensa">Prensa</span> medio generalista</span>
+<span class="linea"><span class="tipo tipo-desmentido">Verificación</span> medio que comprueba bulos</span>
 </p>
 </header>
 
 <div class="classified-banner blinking-text">
-5G • MIND CONTROL • AREA 51 • COVID-19 • THE STARE • THE START
+5G • MIND CONTROL • AREA 51 • COVID-19 • STARGATE • ROSWELL
 </div>
 
-<div id="api-status" class="loading" style="display: none;">
-<i class="fas fa-check-circle"></i> Conectado a APIs y fuentes RSS en tiempo real
-</div>
+<details id="estado-fuentes" class="estado-fuentes" hidden></details>
 
-<div class="columns-container">
-<div class="column column-es">
+<main class="columns-container" id="columnas">
+<section class="column column-es" id="col-es">
 <div class="column-header">
-<i class="fas fa-flag"></i>
+<i class="fas fa-flag" aria-hidden="true"></i>
 <h2>Noticias en Español</h2>
 </div>
-<div id="news-es" class="news-grid">
-<div class="loading"><i class="fas fa-spinner fa-spin"></i> Cargando noticias verificadas…</div>
-</div>
-</div>
+<div id="news-es" class="news-grid"></div>
+</section>
 
-<div class="column column-en">
+<section class="column column-en" id="col-en" hidden>
 <div class="column-header">
-<i class="fas fa-flag-usa"></i>
+<i class="fas fa-flag-usa" aria-hidden="true"></i>
 <h2>News in English</h2>
 </div>
-<div id="news-en" class="news-grid">
-<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading verified news…</div>
-</div>
-</div>
-</div>
-<button id="load-more" class="load-more">Cargar más noticias verificadas</button>
-<button id="lang-toggle" title="Cambiar idioma">
-<i class="fas fa-language"></i>
+<div id="news-en" class="news-grid"></div>
+</section>
+</main>
+<button id="load-more" class="load-more" hidden>Cargar más noticias</button>
+<button id="lang-toggle" type="button">
+<i class="fas fa-language" aria-hidden="true"></i>
 </button>
 
 <script>
-/* ===== CONFIGURACIÓN DE APIS Y FUENTES ===== */
-const PROXY = 'https://noticias-proxy.esperance.workers.dev';
+'use strict';
 
-// ===== FUENTES RSS (verificadas 18-09-2026) =====
-const RSS_FEEDS_ES = [
-    { url: 'https://codigooculto.com/feed/', name: 'Código Oculto' },
-    { url: 'https://www.mundodesconocido.es/feed', name: 'Mundo Desconocido' }
-];
+/* ===== CONFIGURACIÓN =====
+   Todo pasa por el Worker propio, que guarda las claves. Aquí no debe haber NUNCA una clave. */
+const PROXY     = 'https://noticias-proxy.esperance.workers.dev';
+const POR_PAG   = 12;
+const DIA       = 864e5;
+const CACHE_TTL = 30 * 60 * 1000;   // no se vuelve a pedir una fuente antes de 30 min
+const CACHE_MAX = 7 * DIA;          // si una fuente cae, se usan sus últimas noticias (máx. 7 días)
+const ESPERA    = 12000;
+const CACHE_PRE = 'consp_v1_';      // cambiar el número si se modifica el filtro
 
-const RSS_FEEDS_EN = [
-    { url: 'https://vigilantcitizen.com/feed/', name: 'Vigilant Citizen' },
-    { url: 'https://www.corbettreport.com/feed/', name: 'The Corbett Report' },
-    { url: 'https://thedebrief.org/feed/', name: 'The Debrief' },
-    { url: 'https://www.snopes.com/feed/', name: 'Snopes' },
-    { url: 'https://www.reddit.com/r/conspiracy/.rss', name: 'r/conspiracy' },
-    { url: 'https://www.reddit.com/r/HighStrangeness/.rss', name: 'r/HighStrangeness' },
-    { url: 'https://www.reddit.com/r/UFOs/.rss', name: 'r/UFOs' },
-    { url: 'https://www.reddit.com/r/UAP/.rss', name: 'r/UAP' },
-    { url: 'https://www.reddit.com/r/AlternativeHistory/.rss', name: 'r/AlternativeHistory' },
-    { url: 'https://www.reddit.com/r/Paranormal/.rss', name: 'r/Paranormal' }
-];
-// =============================
+/* ===== FUENTES (comprobadas el 24-12-2026) =====
+   tipo       alternativa | desmentido   (en las API se decide por el medio)
+   min        puntuación temática mínima (0 = se acepta todo)
+   secciones  categorías del propio medio que se aceptan sin mirar la puntuación
+   dias       antigüedad máxima */
+const FUENTES = {
+  es: [
+    { id: 'mundo', nombre: 'Mundo Desconocido', tipo: 'alternativa', min: 0, dias: 120,
+      urls: ['https://www.mundodesconocido.es/feed', 'https://www.mundodesconocido.es/feed?paged=2', 'https://www.mundodesconocido.es/feed?paged=3'] },
+    { id: 'codigo', nombre: 'Código Oculto', tipo: 'alternativa', min: 3, dias: 240,
+      secciones: /conspirac|ovni|extraterr/,
+      urls: ['https://codigooculto.com/feed/', 'https://codigooculto.com/?s=ovni&feed=rss2', 'https://codigooculto.com/category/conspiraciones/feed/'] },
+    { id: 'misterio', nombre: 'Espacio Misterio', tipo: 'alternativa', min: 3, dias: 240,
+      secciones: /conspirac|ovni|extraterr/,
+      urls: ['https://www.espaciomisterio.com/uploads/feeds/feed_espacio-misterio_es.xml'] },
+    { id: 'gnews', nombre: 'GNews', api: 'gnews', dias: 45,
+      q: 'ovnis OR OVNI OR illuminati OR conspiranoicos OR "teoría conspirativa" OR "teorías conspirativas" OR "teoría de la conspiración" OR "teorías de la conspiración"' },
+    { id: 'newsapi', nombre: 'NewsAPI', api: 'newsapi', dias: 45,
+      q: '"teoría de la conspiración" OR "teorías de la conspiración" OR "teoría conspirativa" OR "teorías conspirativas" OR conspiranoico OR conspiranoicos OR conspiranoia OR ovni OR ovnis OR illuminati OR terraplanistas OR "control mental" OR "Área 51"' }
+  ],
+  en: [
+    { id: 'vigilant', nombre: 'Vigilant Citizen', tipo: 'alternativa', min: 0, dias: 120, urls: ['https://vigilantcitizen.com/feed/'] },
+    { id: 'corbett', nombre: 'The Corbett Report', tipo: 'alternativa', min: 0, dias: 120, urls: ['https://www.corbettreport.com/feed/'] },
+    { id: 'unexplained', nombre: 'Unexplained Mysteries', tipo: 'alternativa', min: 4, dias: 60, urls: ['https://www.unexplained-mysteries.com/news/umnews.xml'] },
+    { id: 'snopes', nombre: 'Snopes', tipo: 'desmentido', min: 4, dias: 60, urls: ['https://www.snopes.com/feed/'] },
+    { id: 'gnews', nombre: 'GNews', api: 'gnews', dias: 45,
+      q: '("conspiracy theory" OR "conspiracy theories" OR UFO OR UFOs OR UAP OR illuminati OR "deep state" OR QAnon) NOT (football OR "high bay" OR crypto)' },
+    { id: 'newsapi', nombre: 'NewsAPI', api: 'newsapi', dias: 45,
+      q: '("conspiracy theory" OR "conspiracy theories" OR "conspiracy theorists" OR UFO OR UFOs OR UAP OR illuminati OR QAnon OR chemtrails OR "Area 51" OR "deep state") NOT (football OR soccer OR crypto OR "high bay")' }
+  ]
+};
 
-const articlesPerPage = 12;
-const conspiracyKeywords = [
-    'conspiración','conspiracy','teoría','theory','alternativa','alternative','secreto','secret',
-    'deep state','nuevo orden mundial','new world order','illuminati','ufos','ufo','extraterrestres',
-    'aliens','cover-up','ocultismo','occult','hidden truth','verdad oculta','shadow government',
-    'gobierno en la sombra','elite control','control elite','masonería','freemasonry','qanon',
-    'q-anon','planificación','plot','scheme','manipulación','manipulation'
-];
+/* ===== FILTRO TEMÁTICO =====
+   Palabras COMPLETAS, en minúsculas y sin tildes.
+   FUERTE: inequívocamente del tema. DÉBIL: solo suma en compañía
+   («nuevo orden mundial» y «bandera falsa» también son política exterior y marina mercante). */
+const lista = s => s.trim().split(/\s+\|\s+/).map(p => new RegExp(`(?<![a-z0-9ñ])(?:${p})(?![a-z0-9ñ])`));
 
-/* ===== REFERENCIAS DOM ===== */
-const newsEsContainer = document.getElementById('news-es');
-const newsEnContainer = document.getElementById('news-en');
-const loadMoreBtn = document.getElementById('load-more');
-const apiStatus = document.getElementById('api-status');
+const TEMA = {
+  es: {
+    fuerte: lista(`teorias? (?:de la |de |sobre la )?conspira[a-z]* | conspiranoi[a-z]* | conspirativ[oa]s? | illuminati | iluminatis?
+      | franc ?mason[a-z]* | mason(?:es|eria|ic[oa]s?)? | ovnis? | ufos? | uaps? | fanis? | ufolog[a-z]* | extraterrestres? | alienigenas?
+      | area 51 | estado profundo | deep state | gobierno en la sombra | control mental | mk[- ]?ultra | chemtrails? | estelas quimicas
+      | terraplanis[a-z]* | tierra plana | qanon | pizzagate | bilderberg | reptilianos? | atlantida | atlantes? | anunnakis? | gran reinicio
+      | sociedad(?:es)? secretas? | codigo (?:secreto )?de la biblia | blue beam | haarp | seres no humanos | vision remota | antivacunas | skull and bones`),
+    debil: lista(`conspira[a-z]* | nuevo orden mundial | roswell | stargate | desclasific[a-z]* | secret[oa]s? | alto secreto | ocult[a-z]* | misterios? | misterios[oa]s?
+      | enigmas? | enigmatic[oa]s? | inexplicables? | elites? | globalistas? | agenda 2030 | censura[a-z]* | vigilancia masiva | espionaje | cia | nsa
+      | pentagono | encubr[a-z]* | bandera falsa | bulos? | desinformacion | profecias? | predicciones | simbologia | sectas? | 5g | vacunas | microchips?
+      | kennedy | jfk | epstein | alunizaje | nave espacial | no humanas? | no humanos? | templari[oa]s? | rothschild | soros | bill gates`)
+  },
+  en: {
+    fuerte: lista(`conspiracy theor[a-z]* | conspiracist[a-z]* | conspirac(?:y|ies) (?:website|influencer|podcast)s? | illuminati | freemason[a-z]* | masonic | ufos? | uaps?
+      | usos? sightings? | extraterrestrials? | alien (?:life|bod(?:y|ies)|abduct[a-z]*|spacecraft|craft|visit[a-z]*|encounters?|technology) | area 51 | deep state | shadow government
+      | mind control | mk[- ]?ultra | chemtrails? | flat[- ]earth[a-z]* | qanon | pizzagate | bilderberg | infowars | reptilians? | atlantis | anunnaki | great reset | secret societ[a-z]*
+      | blue beam | haarp | non-?human intelligence | remote viewing | anti-?vax[a-z]* | skull and bones | close encounters?`),
+    debil: lista(`conspira[a-z]* | aliens? | new world order | roswell | stargate | declassif[a-z]* | secrets? | secretive | top secret | hidden | elites? | globalists? | censorship | surveillance
+      | cia | nsa | pentagon | cover-?ups? | false flag | hoax(?:es)? | rumou?rs? | misinform[a-z]* | disinformation | debunk[a-z]* | boogeyman | prophec[a-z]* | predictions? | symbolism
+      | cults? | 5g | vaccin[a-z]* | microchips? | digital id | technocra[a-z]* | pre-?crime | jfk | kennedy | epstein | moon landing | non-?human | mysterious | mystery | unexplained
+      | rothschilds? | soros | bill gates`)
+  }
+};
 
-/* ===== ESTADO GLOBAL ===== */
-let currentPage = 1;
-let uniqueArticlesEs = [];
-let uniqueArticlesEn = [];
-let isLoading = false;
+// Usos judiciales y frases hechas: se borran antes de puntuar para que no cuenten.
+const FALSOS = new RegExp([
+  'conspiracion (?:para|de|criminal|delictiva|en grado)[a-z ]{0,3}', 'delitos? de conspiracion', 'conspir(?:ar|o|aron) para',
+  'conspiracy (?:to|charges?|counts?)', '(?:criminal|wire fraud|drug|murder|seditious|federal) conspiracy', '(?:charged|guilty|counts?|convicted)(?: [a-z]+){0,3} conspiracy(?! theor)', 'conspir(?:ed|ing) to',
+  'extraterrestrial (?:mining|law)', '(?:fuerzas?|deportistas?|futbol|atletas?) de elite', 'elite (?:athletes?|sport|level)', "victoria'?s secret", 'secret santa', 'amigo secreto', 'secret[oa]s? de (?:belleza|cocina|sumario)'
+].join('|'), 'g');
 
-/* ===== FUNCIONES AUXILIARES ===== */
-function normalizeTitle(title) {
-    if (!title) return '';
-    return title.toLowerCase().replace(/[^\w\s]/gi, '').trim();
+// Deporte, ficción, criptomonedas, productos y pasatiempos. Solo se aplica a la prensa.
+const RUIDO = lista(`futbol | football | soccer | basketball | baloncesto | nba | nfl | mlb | laliga | champions | premier league | goles | goals? scored | manchester united | man united | man utd | real madrid | f1
+  | videojuegos? | video ?games? | gameplay | playstation | ps[45] | xbox | nintendo | steam | roblox | fortnite | marvel | dc comics | anime | manga | cosplay
+  | netflix | hbo | disney\\+? | hulu | prime video | movistar | paramount | peliculas? | largometraje | movies? | box office | trailers? | teaser | taquilla | season \\d+ | temporada \\d+ | episodes? | showrunner | sitcom
+  | high bay | led lights?(?:ing)? | lamps? | lamparas? | xrp | ripple | dogecoin | memecoins? | altcoins? | token | slots? | casino | horoscopo
+  | black friday | descuentos? | gift guide | quiz | crossword | crucigrama | wordle | fan theor(?:y|ies) | torrent | npm | pypi | github`);
+
+// Entradas de los medios especializados que no son noticias.
+const RELLENO = /open thread|recipe|christmas message|archive .* is here|patreon|sorteo|giveaway|newsletter signup/;
+
+// Medios dedicados a comprobar bulos (para etiquetar lo que llega por las API)
+const VERIFICADORES = /snopes|maldita|newtral|verifica|fact ?check|politifact|full ?fact|factual|chequeado|colombiacheck|lead stories|science feedback|skeptic/;
+
+const plano = s => String(s || '').toLowerCase()
+  .replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ')
+  .replace(/[’‘]/g, "'").replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ');
+
+const cuenta = (regs, t) => regs.reduce((n, r) => n + (r.test(t) ? 1 : 0), 0);
+
+// Título fuerte 4 (máx. 8) · título débil 2 (máx. 4) · resumen fuerte 2 (máx. 4) · resumen débil 1 (máx. 2)
+function puntuar(titulo, resumen, lang) {
+  const t = plano(titulo).replace(FALSOS, ' ');
+  const d = plano(resumen).replace(FALSOS, ' ');
+  const { fuerte, debil } = TEMA[lang];
+  const tf = cuenta(fuerte, t), df = cuenta(fuerte, d);
+  const puntos = 4 * Math.min(tf, 2) + 2 * Math.min(cuenta(debil, t), 2)
+               + 2 * Math.min(df, 2) + Math.min(cuenta(debil, d), 2);
+  return { puntos, fuertes: tf + df };
 }
 
-function getImageUrl(article, item) {
-    if (article.urlToImage || article.image || article.image_url) {
-        return article.urlToImage || article.image || article.image_url;
+function esTematica(a, f, lang) {
+  const { puntos, fuertes } = puntuar(a.title, a.description, lang);
+  if (f.api) {
+    // Prensa generalista: exige un término inequívoco y que el tema sea central
+    if (cuenta(RUIDO, plano(`${a.title} ${a.description}`))) return false;
+    return fuertes > 0 && puntos >= 4;
+  }
+  if (RELLENO.test(plano(a.title))) return false;
+  if (f.secciones && f.secciones.test(plano(a.secciones))) return true;
+  return puntos >= f.min;
+}
+
+const tipoDe = (f, medio) => f.tipo || (VERIFICADORES.test(plano(medio)) ? 'desmentido' : 'prensa');
+/* ===== FIN DEL FILTRO ===== */
+
+/* ===== NORMALIZACIÓN ===== */
+// DOMParser no ejecuta nada ni carga imágenes: seguro con HTML ajeno
+const aDoc = html => new DOMParser().parseFromString(String(html || ''), 'text/html');
+const aTexto = html => {
+  const doc = aDoc(html);
+  doc.querySelectorAll('script,style').forEach(n => n.remove());
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+};
+const recorta = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function urlSegura(u) {
+  try {
+    const x = new URL(String(u || '').trim());
+    return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : '';
+  } catch { return ''; }
+}
+
+const limpiaResumen = (t, titulo) => (titulo && t.startsWith(titulo) ? t.slice(titulo.length) : t)
+  .replace(/\s*(?:The post|La entrada) .{0,250}?(?:appeared first on|se publicó primero en|aparece primero en).*$/i, '')
+  .replace(/\s*(?:\[…\]|\[\.\.\.\]|Continue reading .*|Leer más.*|Leer)$/i, '')
+  .trim();
+
+function articulo(o) {
+  const fecha = Date.parse(o.fecha);
+  const title = aTexto(o.titulo);
+  return {
+    title,
+    url: urlSegura(o.url),
+    publishedAt: Number.isNaN(fecha) ? 0 : Math.min(fecha, Date.now()),   // una fecha ilegible solo descarta esa noticia
+    description: recorta(limpiaResumen(aTexto(o.resumen), title), 240),
+    imagen: urlSegura(o.imagen).replace(/^http:/, 'https:'),
+    medio: aTexto(o.medio) || 'Desconocido',
+    tipo: o.tipo,
+    secciones: o.secciones || ''
+  };
+}
+
+/* ===== DESCARGA ===== */
+async function pedir(ruta) {
+  const res = await fetch(PROXY + ruta, { signal: AbortSignal.timeout(ESPERA) });
+  if (!res.ok) {
+    const cuerpo = await res.text().catch(() => '');
+    throw new Error(/host no permitido/.test(cuerpo) ? 'falta autorizar su dominio en el Worker' : `HTTP ${res.status}`);
+  }
+  return res;
+}
+
+async function bajarAPI(f, lang) {
+  // Buscar solo en titular y resumen: en el texto completo basta una mención de pasada
+  const campos = f.api === 'newsapi' ? 'searchIn=title,description' : 'in=title,description';
+  const data = await (await pedir(`/${f.api}?q=${encodeURIComponent(f.q)}&lang=${lang}&${campos}`)).json();
+  if (!Array.isArray(data.articles)) throw new Error(data.message || data.error || 'respuesta sin artículos');
+  return data.articles.map(a => articulo({
+    titulo: a.title, url: a.url, fecha: a.publishedAt, resumen: a.description,
+    imagen: a.urlToImage || a.image, medio: a.source?.name, tipo: tipoDe(f, a.source?.name)
+  }));
+}
+
+function imagenRSS(item, cuerpo) {
+  for (const tag of ['media:content', 'media:thumbnail', 'enclosure']) {
+    for (const n of item.getElementsByTagName(tag)) {
+      const u = n.getAttribute('url');
+      const clase = `${n.getAttribute('type') || ''}${n.getAttribute('medium') || ''}`;
+      if (u && (!clase || /image/.test(clase))) return u;
     }
-    if (item) {
-        const content = item.querySelector("content")?.textContent || item.querySelector("description")?.textContent || '';
-        const imgMatch = content.match(/<img[^>]+src="([^">]+)"/);
-        if (imgMatch && imgMatch[1]) {
-            return imgMatch[1];
-        }
-    }
-    return 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=250&fit=crop&auto=format&q=80';
+  }
+  const img = [...aDoc(cuerpo).querySelectorAll('img[src]')].find(i => i.getAttribute('width') !== '1');
+  return img ? img.getAttribute('src') : '';
 }
 
-function extractDescription(item) {
-    const content = item.querySelector("description")?.textContent || item.querySelector("content")?.textContent || '';
-    const div = document.createElement('div');
-    div.innerHTML = content;
-    return div.textContent.trim().substring(0, 200) + (div.textContent.length > 200 ? '...' : '');
-}
-
-/* ===== LLAMADAS A FUENTES ===== */
-async function fetchFromGNews(lang) {
-    try {
-        const query = lang === 'es'
-        ? 'conspiración OR "teoría conspirativa" OR "nuevo orden mundial"'
-        : 'conspiracy OR "conspiracy theory" OR "new world order" OR "deep state"';
-        const res = await fetch(`${PROXY}/gnews?q=${encodeURIComponent(query)}&lang=${lang}`);
-        if (!res.ok) throw new Error(`GNews failed: ${res.status}`);
-        const data = await res.json();
-        return (data.articles || []).map(a => ({ ...a, urlToImage: getImageUrl(a) }));
-    } catch(e) { console.error(e); return []; }
-}
-
-async function fetchFromNewsAPI(lang) {
-    try {
-        const query = lang === 'es' ? 'conspiración OR "teoría conspirativa"' : 'conspiracy OR "conspiracy theory"';
-        const res = await fetch(`${PROXY}/newsapi?q=${encodeURIComponent(query)}&lang=${lang}`);
-        if (!res.ok) throw new Error(`NewsAPI failed: ${res.status}`);
-        const data = await res.json();
-        return (data.articles || []).map(a => ({ ...a, urlToImage: getImageUrl(a) }));
-    } catch(e) { console.error(e); return []; }
-}
-
-async function fetchFromRSS(feed) {
-    try {
-        const res = await fetch(`${PROXY}/rss?url=${encodeURIComponent(feed.url)}`);
-        if (!res.ok) throw new Error(`RSS fetch failed for ${feed.name}: ${res.status}`);
-
-        const xmlText = await res.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(xmlText, "application/xml");
-
-        const items = Array.from(doc.querySelectorAll("item, entry"));
-
-        return items.map(item => {
-            const title = item.querySelector("title")?.textContent || 'Sin título';
-            const link = item.querySelector("link")?.getAttribute('href') || item.querySelector("link")?.textContent || '';
-            const pubDate = item.querySelector("pubDate")?.textContent || item.querySelector("published")?.textContent || new Date().toISOString();
-
-            const article = {
-                title: title,
-                url: link,
-                publishedAt: new Date(pubDate).toISOString(),
-                description: extractDescription(item),
-                source: { name: feed.name }
-            };
-            article.urlToImage = getImageUrl({}, item);
-            return article;
-        });
-    } catch (e) {
-        console.error(`Error fetching from ${feed.name}:`, e);
-        return [];
-    }
-}
-
-async function fetchNews(lang) {
-    let fetchPromises = [];
-
-    fetchPromises.push(fetchFromGNews(lang));
-    fetchPromises.push(fetchFromNewsAPI(lang));
-
-    const rssFeeds = lang === 'es' ? RSS_FEEDS_ES : RSS_FEEDS_EN;
-    rssFeeds.forEach(feed => {
-        fetchPromises.push(fetchFromRSS(feed));
+async function bajarFeed(url, f) {
+  const xml = await (await pedir(`/rss?url=${encodeURIComponent(url)}`)).text();
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('no devuelve un RSS válido');
+  const hijo = (it, ...tags) => {
+    for (const t of tags) for (const n of it.children) if (n.nodeName.toLowerCase() === t && n.textContent.trim()) return n.textContent.trim();
+    return '';
+  };
+  const items = [...doc.querySelectorAll('item, entry')];
+  if (!items.length) throw new Error('devuelve un RSS vacío');
+  return items.map(it => {
+    const enlace = [...it.children].find(n => n.nodeName === 'link' && (n.getAttribute('rel') || 'alternate') === 'alternate');
+    return articulo({
+      titulo: hijo(it, 'title'),
+      url: enlace?.getAttribute('href') || enlace?.textContent,
+      fecha: hijo(it, 'pubdate', 'published', 'updated', 'dc:date'),
+      resumen: hijo(it, 'description', 'summary', 'content', 'content:encoded'),
+      imagen: imagenRSS(it, `${hijo(it, 'description')} ${hijo(it, 'content:encoded', 'content')}`),
+      medio: f.nombre, tipo: f.tipo,
+      secciones: [...it.children].filter(n => n.nodeName === 'category').map(n => n.textContent.trim()).join(', ')
     });
-
-    const results = await Promise.allSettled(fetchPromises);
-
-    let allFetchedArticles = [];
-    results.forEach(result => {
-        if (result.status === 'fulfilled' && Array.isArray(result.value)) {
-            allFetchedArticles.push(...result.value);
-        }
-    });
-
-    allFetchedArticles.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
-
-    return allFetchedArticles.filter(a => a.title && a.url && a.source && !a.title.toLowerCase().includes('[removed]'));
+  });
 }
 
-/* ===== RENDER ===== */
-function renderArticles(articles, container, lang) {
-    if (container.querySelector('.loading')) {
-        container.innerHTML = '';
-    }
-
-    const fragment = document.createDocumentFragment();
-    articles.forEach((art, idx) => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        const date = new Date(art.publishedAt).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US',
-        { year: 'numeric', month: 'long', day: 'numeric' });
-        const fallback = 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=250&fit=crop&auto=format&q=80';
-
-        // ===== MODIFICACIÓN: Añadir botón de traducción para noticias en inglés =====
-        const translateButtonHtml = lang === 'en' ? `
-            <button class="translate-btn"
-                    data-title="${art.title.replace(/"/g, '&quot;')}"
-                    data-desc="${(art.description || '').replace(/"/g, '&quot;')}">
-                <i class="fas fa-language"></i> Traducir al español
-            </button>
-        ` : '';
-        // =========================================================================
-
-        card.innerHTML = `
-            <img src="${art.urlToImage || fallback}" alt="${art.title}" loading="lazy" onerror="this.src='${fallback}'">
-            <div class="card-content">
-                <span class="date">${date}</span>
-                <h3>${art.title} <span class="authenticity-badge">✓ Verificada</span></h3>
-                <div class="source"><i class="fas fa-newspaper"></i> ${art.source.name || 'Unknown'}</div>
-                ${art.description ? `<div class="description">${art.description}</div>` : ''}
-                ${translateButtonHtml}
-                <a href="${art.url}" target="_blank" rel="noopener noreferrer">${lang === 'es' ? 'Leer más →' : 'Read more →'}</a>
-            </div>
-        `;
-        fragment.appendChild(card);
-    });
-
-    container.appendChild(fragment);
-
-    if (container.children.length === 0 && !isLoading) {
-        container.innerHTML = `<div class="error-message">
-            <i class="fas fa-exclamation-circle"></i>
-            ${lang === 'es' ? 'No se encontraron noticias nuevas.' : 'No new news found.'}
-        </div>`;
-    }
+async function bajarRSS(f) {
+  const r = await Promise.allSettled(f.urls.map(u => bajarFeed(u, f)));
+  const bien = r.filter(x => x.status === 'fulfilled');
+  if (!bien.length) throw r[0].reason;
+  return bien.flatMap(x => x.value);
 }
 
-/* ===== CARGA Y "CARGAR MÁS" ===== */
-async function loadAndShowArticles(isInitialLoad = false) {
-    if (isLoading) return;
-    isLoading = true;
-    loadMoreBtn.disabled = true;
-    loadMoreBtn.textContent = 'Cargando…';
+/* ===== CACHÉ POR FUENTE ===== */
+const cache = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, data) { try { localStorage.setItem(k, JSON.stringify({ ts: Date.now(), data })); } catch { /* sin espacio: se sigue sin caché */ } }
+};
 
-    if (isInitialLoad) {
-        apiStatus.style.display = 'block';
-    }
-
-    try {
-        if (isInitialLoad) {
-            currentPage = 1;
-            newsEsContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Cargando noticias verificadas…</div>';
-            newsEnContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading verified news…</div>';
-            
-            const [fetchedEs, fetchedEn] = await Promise.all([fetchNews('es'), fetchNews('en')]);
-
-            const seenTitlesEs = new Set();
-            uniqueArticlesEs = fetchedEs.filter(article => {
-                const normalized = normalizeTitle(article.title);
-                if (normalized && !seenTitlesEs.has(normalized)) {
-                    seenTitlesEs.add(normalized);
-                    return true;
-                }
-                return false;
-            });
-
-            const seenTitlesEn = new Set();
-            uniqueArticlesEn = fetchedEn.filter(article => {
-                const normalized = normalizeTitle(article.title);
-                if (normalized && !seenTitlesEn.has(normalized)) {
-                    seenTitlesEn.add(normalized);
-                    return true;
-                }
-                return false;
-            });
-            
-            newsEsContainer.innerHTML = '';
-            newsEnContainer.innerHTML = '';
-        }
-
-        const start = (currentPage - 1) * articlesPerPage;
-        const end = currentPage * articlesPerPage;
-
-        const articlesToRenderEs = uniqueArticlesEs.slice(start, end);
-        const articlesToRenderEn = uniqueArticlesEn.slice(start, end);
-
-        renderArticles(articlesToRenderEs, newsEsContainer, 'es');
-        renderArticles(articlesToRenderEn, newsEnContainer, 'en');
-
-        const hasMore = (end < uniqueArticlesEs.length) || (end < uniqueArticlesEn.length);
-
-        if (hasMore) {
-            currentPage++;
-            loadMoreBtn.disabled = false;
-            loadMoreBtn.textContent = 'Cargar más noticias verificadas';
-            loadMoreBtn.style.display = 'block';
-        } else {
-            loadMoreBtn.style.display = 'none';
-        }
-    } catch (err) {
-        console.error(err);
-        newsEsContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Error al conectar.</div>';
-        newsEnContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Connection error.</div>';
-    } finally {
-        isLoading = false;
-    }
+// Devuelve { f, estado: 'ok' | 'guardada' | 'caida', data, error }
+async function cargarFuente(f, lang) {
+  const k = `${CACHE_PRE}${lang}_${f.id}`;
+  const previa = cache.get(k);
+  if (previa && Date.now() - previa.ts < CACHE_TTL) return { f, estado: 'ok', data: previa.data };
+  try {
+    const crudas = await (f.api ? bajarAPI(f, lang) : bajarRSS(f));
+    const data = crudas.filter(a =>
+      a.title && a.url && a.publishedAt && !/\[removed\]/i.test(a.title) &&
+      Date.now() - a.publishedAt < f.dias * DIA && esTematica(a, f, lang));
+    cache.set(k, data);
+    return { f, estado: 'ok', data };
+  } catch (e) {
+    const error = e.name === 'TimeoutError' ? 'tarda demasiado' : e.message;
+    console.warn(`[${lang}] ${f.nombre}: ${error}`);
+    if (previa && Date.now() - previa.ts < CACHE_MAX) return { f, estado: 'guardada', data: previa.data, error };
+    return { f, estado: 'caida', data: [], error };
+  }
 }
 
-/* ===== NUEVA FUNCIONALIDAD DE TRADUCCIÓN ===== */
-async function handleTranslation(event) {
-    if (!event.target.classList.contains('translate-btn')) return;
-
-    const btn = event.target;
-    const card = btn.closest('.card');
-    const titleEl = card.querySelector('h3');
-    const descEl = card.querySelector('.description');
-
-    const originalTitle = btn.dataset.title;
-    const originalDesc = btn.dataset.desc;
-
-    if (!originalTitle && !originalDesc) return;
-
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traduciendo...';
-
-    try {
-        // Combinamos título y descripción para una sola llamada a la API
-        const combinedText = `${originalTitle} ||| ${originalDesc}`;
-        const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(combinedText)}&langpair=en|es`;
-        
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error('Translation API response not OK');
-        
-        const data = await response.json();
-        
-        if (data.responseData && data.responseData.translatedText) {
-            const [translatedTitle, translatedDesc] = data.responseData.translatedText.split(' ||| ');
-            
-            if (titleEl && translatedTitle) {
-                // Mantenemos el badge de "Verificada"
-                titleEl.innerHTML = `${translatedTitle.trim()} <span class="authenticity-badge">✓ Verificada</span>`;
-            }
-            if (descEl && translatedDesc) {
-                descEl.textContent = translatedDesc.trim();
-            }
-            btn.innerHTML = '<i class="fas fa-check"></i> Traducido';
-        } else {
-            throw new Error('Invalid translation data received');
-        }
-    } catch (error) {
-        console.error('Translation failed:', error);
-        btn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error';
-        // Opcional: Reactivar el botón para reintentar
-        setTimeout(() => {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-language"></i> Traducir al español';
-        }, 3000);
+/* Duplicados: misma URL, mismo titular, o la misma historia en DOS medios distintos
+   (se comparan raíces de 5 letras). */
+const VACIAS = new Set('sobre para como este esta estos estas entre desde hasta tras pero donde cuando segun about with from that this what when where they their have over into after says'.split(' '));
+const raices = t => new Set(plano(t).replace(/[^a-z0-9ñ ]/g, ' ').split(' ').filter(w => w.length > 3 && !VACIAS.has(w)).map(w => w.slice(0, 5)));
+const claveURL = u => { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname).replace(/\/+$/, '').toLowerCase(); };
+function sinDuplicados(arts) {
+  const urls = new Set(), vistos = [];
+  return arts.filter(a => {
+    const u = claveURL(a.url), t = plano(a.title), p = raices(a.title);
+    if (urls.has(u)) return false;
+    for (const v of vistos) {
+      if (v.t === t) return false;
+      if (v.medio === a.medio) continue;
+      const comunes = [...p].filter(w => v.p.has(w)).length;
+      const parecido = comunes / Math.max(1, Math.min(p.size, v.p.size));
+      if ((comunes >= 3 && parecido >= .6) || (comunes >= 4 && parecido >= .5)) return false;
     }
+    urls.add(u); vistos.push({ t, p, medio: a.medio });
+    return true;
+  });
 }
 
-newsEnContainer.addEventListener('click', handleTranslation);
-// ==============================================
+/* ===== ILUSTRACIONES PROPIAS (cuando el medio no da imagen) ===== */
+const DIBUJOS = [
+  [/ovni|ufo|uap|extraterr|alien|roswell|area 51|espacio|luna|nasa|humanos?/, '<path d="M130 118q70-34 140 0 0 26-70 26t-70-26Z"/><path d="M164 108q0-42 36-42t36 42"/><path d="m172 146-26 56M228 146l26 56M200 148v54" stroke-dasharray="7 8"/><circle cx="160" cy="124" r="3"/><circle cx="200" cy="130" r="3"/><circle cx="240" cy="124" r="3"/>'],
+  [/desclasific|declassif|cia|fbi|nsa|pentagon|secret|document|archiv/, '<path d="M140 34h86l34 34v124H140Z"/><path d="M226 34v34h34"/><path d="M158 92h84M158 134h84M158 176h52" stroke-width="11"/><path d="M158 113h60M158 155h84"/>'],
+  [/vigil|surveil|censur|censor|digital|inteligencia artificial|ai|ia|control|crime|internet/, '<path d="M108 112q92-78 184 0-92 78-184 0Z"/><circle cx="200" cy="112" r="32"/><circle cx="200" cy="112" r="12"/><path d="M96 60V36h28M304 60V36h-28M96 164v24h28M304 164v24h-28"/>'],
+  [/./, '<path d="M200 36 292 188H108Z"/><path d="M164 134q36-32 72 0-36 32-72 0Z"/><circle cx="200" cy="134" r="10"/><path d="M200 22V8M108 70 92 60M292 70l16-10"/>']
+];
+function dibujo(a) {
+  const t = plano(`${a.title} ${a.secciones}`);
+  const d = DIBUJOS.find(([r]) => new RegExp(`(?<![a-z])(?:${r.source})`).test(t))[1];
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225"><rect width="400" height="225" fill="#161b22"/><g fill="none" stroke="#ff5e57" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".8">${d}</g></svg>`)}`;
+}
 
+/* ===== ESTADO Y DOM ===== */
+const $ = id => document.getElementById(id);
+const IDIOMAS = ['es', 'en'];
+const rejilla = { es: $('news-es'), en: $('news-en') };
+const columna = { es: $('col-es'), en: $('col-en') };
+const masBtn = $('load-more'), idiomaBtn = $('lang-toggle'), estadoBox = $('estado-fuentes');
+const datos = { es: null, en: null };      // { fuentes, arts }
+const cargando = { es: false, en: false };
+const mostradas = { es: 0, en: 0 };
+const MODOS = { es: ['es'], en: ['en'], both: ['es', 'en'] };
+let modo = (() => { try { return localStorage.getItem('consp_modo'); } catch { return null; } })();
+if (!Object.hasOwn(MODOS, modo)) modo = 'es';
 
-loadMoreBtn.addEventListener('click', () => loadAndShowArticles(false));
-loadAndShowArticles(true);
+const ETIQUETA = {
+  alternativa: { es: 'Fuente alternativa', en: 'Alternative source' },
+  prensa:      { es: 'Prensa', en: 'Press' },
+  desmentido:  { es: 'Verificación', en: 'Fact-check' }
+};
 
-/* ===== BOTÓN DE IDIOMA ===== */
-const toggleBtn = document.getElementById('lang-toggle');
-const container = document.querySelector('.columns-container');
-let currentMode = 'es';
+/* ===== PINTAR ===== */
+function tarjeta(a, lang) {
+  const en = lang === 'en';
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.innerHTML = `
+    <img src="${esc(a.imagen || dibujo(a))}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <div class="card-content">
+      <span class="date">${new Date(a.publishedAt).toLocaleDateString(en ? 'en-US' : 'es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+      <h3><a class="titular" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>
+      <div class="source"><i class="fas fa-newspaper" aria-hidden="true"></i> ${esc(a.medio)} <span class="tipo tipo-${a.tipo}">${ETIQUETA[a.tipo][lang]}</span></div>
+      ${a.description ? `<div class="description">${esc(a.description)}</div>` : ''}
+      ${en ? '<button class="translate-btn" type="button"><i class="fas fa-language" aria-hidden="true"></i> Traducir al español</button>' : ''}
+      <a class="leer" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${en ? 'Read more →' : 'Leer más →'}</a>
+    </div>`;
+  el.querySelector('img').addEventListener('error', e => { e.target.src = dibujo(a); }, { once: true });
+  // currentTarget: el botón funciona aunque se pulse justo sobre su icono
+  el.querySelector('.translate-btn')?.addEventListener('click', e => traducir(e.currentTarget, el, a));
+  return el;
+}
 
-toggleBtn.addEventListener('click', () => {
-    if (currentMode === 'es') {
-        container.classList.remove('show-both');
-        document.querySelector('.column-es').style.display = 'none';
-        document.querySelector('.column-en').style.display = 'block';
-        currentMode = 'en';
-    } else if (currentMode === 'en') {
-        container.classList.add('show-both');
-        document.querySelector('.column-es').style.display = 'block';
-        document.querySelector('.column-en').style.display = 'block';
-        currentMode = 'both';
-    } else {
-        container.classList.remove('show-both');
-        document.querySelector('.column-es').style.display = 'block';
-        document.querySelector('.column-en').style.display = 'none';
-        currentMode = 'es';
-    }
-});
+const mensaje = (clase, icono, texto) => `<div class="${clase}"><i class="fas ${icono}" aria-hidden="true"></i> ${texto}</div>`;
+
+function pintarMas(lang) {
+  const { arts, fuentes } = datos[lang];
+  if (!mostradas[lang]) rejilla[lang].innerHTML = '';
+  if (!arts.length) {
+    const caidas = fuentes.every(r => r.estado === 'caida');
+    rejilla[lang].innerHTML = mensaje('error-message', 'fa-exclamation-circle', caidas
+      ? (lang === 'es' ? 'Ninguna fuente responde ahora mismo. Prueba dentro de un rato.' : 'No source is responding right now.')
+      : (lang === 'es' ? 'No hay noticias del tema en este momento.' : 'No news on the topic right now.'));
+    return;
+  }
+  const trozo = arts.slice(mostradas[lang], mostradas[lang] + POR_PAG);
+  rejilla[lang].append(...trozo.map(a => tarjeta(a, lang)));
+  mostradas[lang] += trozo.length;
+}
+
+const quedan = l => datos[l] && mostradas[l] < datos[l].arts.length;
+const refrescaBoton = () => { masBtn.hidden = !MODOS[modo].some(quedan); };
+
+// Los fallos de las fuentes se ven, no se esconden en la consola
+function pintarEstado() {
+  const filas = MODOS[modo].flatMap(l => (datos[l]?.fuentes || []).map(r => ({ ...r, l })));
+  estadoBox.hidden = !filas.length;
+  if (!filas.length) return;
+  const bien = filas.filter(r => r.estado === 'ok').length;
+  const texto = r => r.estado === 'ok' ? `${r.data.length} ${r.data.length === 1 ? 'noticia' : 'noticias'} del tema`
+    : r.estado === 'guardada' ? `no responde (${r.error}); se muestran las últimas guardadas`
+    : `no responde (${r.error})`;
+  estadoBox.innerHTML = `<summary>${bien < filas.length ? '⚠' : '✓'} Fuentes activas: ${bien} de ${filas.length}</summary>
+    <ul>${filas.map(r => `<li class="${r.estado === 'ok' ? '' : 'falla'}"><strong>${esc(r.f.nombre)}</strong>${modo === 'both' ? ` (${r.l.toUpperCase()})` : ''}: ${esc(texto(r))}</li>`).join('')}</ul>`;
+}
+
+/* ===== CARGA: solo se pide el idioma que se está viendo (ahorra cuota) ===== */
+async function cargar(lang) {
+  if (datos[lang] || cargando[lang]) return;
+  cargando[lang] = true;
+  rejilla[lang].innerHTML = mensaje('loading', 'fa-spinner fa-spin', lang === 'es' ? 'Cargando noticias…' : 'Loading news…');
+  const fuentes = await Promise.all(FUENTES[lang].map(f => cargarFuente(f, lang)));
+  datos[lang] = { fuentes, arts: sinDuplicados(fuentes.flatMap(r => r.data).sort((a, b) => b.publishedAt - a.publishedAt)) };
+  cargando[lang] = false;
+  pintarMas(lang);
+  pintarEstado();
+  refrescaBoton();
+}
+
+function ponerModo(m) {
+  modo = m;
+  try { localStorage.setItem('consp_modo', m); } catch { /* sin almacenamiento */ }
+  for (const l of IDIOMAS) columna[l].hidden = !MODOS[m].includes(l);
+  const sig = { es: 'Ver noticias en inglés', en: 'Ver los dos idiomas', both: 'Ver noticias en español' }[m];
+  idiomaBtn.title = sig;
+  idiomaBtn.setAttribute('aria-label', sig);
+  pintarEstado();
+  refrescaBoton();
+  MODOS[m].forEach(cargar);
+}
+
+/* ===== TRADUCCIÓN (MyMemory, máx. 500 caracteres por petición) ===== */
+async function traducirTexto(t) {
+  const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=en|es`, { signal: AbortSignal.timeout(ESPERA) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const out = data.responseData?.translatedText;
+  if (Number(data.responseStatus) !== 200 || !out || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) throw new Error('sin traducción');
+  return aTexto(out);
+}
+
+async function traducir(btn, el, a) {
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Traduciendo…';
+  try {
+    const [t, d] = await Promise.all([traducirTexto(a.title), a.description ? traducirTexto(a.description) : '']);
+    el.querySelector('.titular').textContent = t;
+    if (d) el.querySelector('.description').textContent = d;
+    btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Traducido';
+  } catch (e) {
+    console.warn('Traducción:', e.message);
+    btn.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i> Error';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-language" aria-hidden="true"></i> Traducir al español';
+    }, 3000);
+  }
+}
+
+/* ===== EVENTOS Y ARRANQUE ===== */
+masBtn.addEventListener('click', () => { MODOS[modo].filter(quedan).forEach(pintarMas); refrescaBoton(); });
+idiomaBtn.addEventListener('click', () => ponerModo({ es: 'en', en: 'both', both: 'es' }[modo]));
+ponerModo(modo);
 </script>
 </body>
 </html>
