@@ -697,9 +697,9 @@ function sinDuplicados(arts) {
 
 /* ===== ILUSTRACIONES PROPIAS (cuando el medio no da imagen) ===== */
 const DIBUJOS = [
-  [/ovni|ufo|uap|extraterr|alien|roswell|area 51|espacio|luna|nasa|humanos?/, '<path d="M130 118q70-34 140 0 0 26-70 26t-70-26Z"/><path d="M164 108q0-42 36-42t36 42"/><path d="m172 146-26 56M228 146l26 56M200 148v54" stroke-dasharray="7 8"/><circle cx="160" cy="124" r="3"/><circle cx="200" cy="130" r="3"/><circle cx="240" cy="124" r="3"/>'],
-  [/desclasific|declassif|cia|fbi|nsa|pentagon|secret|document|archiv/, '<path d="M140 34h86l34 34v124H140Z"/><path d="M226 34v34h34"/><path d="M158 92h84M158 134h84M158 176h52" stroke-width="11"/><path d="M158 113h60M158 155h84"/>'],
-  [/vigil|surveil|censur|censor|digital|inteligencia artificial|ai|ia|control|crime|internet/, '<path d="M108 112q92-78 184 0-92 78-184 0Z"/><circle cx="200" cy="112" r="32"/><circle cx="200" cy="112" r="12"/><path d="M96 60V36h28M304 60V36h-28M96 164v24h28M304 164v24h-28"/>'],
+  [/ovni|ufo|uap|extraterr|alien|roswell|area 51|espacio|space|(?:luna|moon|nasa)(?![a-z])|no humano|non-human/, '<path d="M130 118q70-34 140 0 0 26-70 26t-70-26Z"/><path d="M164 108q0-42 36-42t36 42"/><path d="m172 146-26 56M228 146l26 56M200 148v54" stroke-dasharray="7 8"/><circle cx="160" cy="124" r="3"/><circle cx="200" cy="130" r="3"/><circle cx="240" cy="124" r="3"/>'],
+  [/desclasific|declassif|(?:cia|fbi|nsa)(?![a-z])|pentagon|secret|document|archiv/, '<path d="M140 34h86l34 34v124H140Z"/><path d="M226 34v34h34"/><path d="M158 92h84M158 134h84M158 176h52" stroke-width="11"/><path d="M158 113h60M158 155h84"/>'],
+  [/vigilancia|surveil|censur|censor|digital|inteligencia artificial|artificial intelligence|(?:ai|ia)(?![a-z])|control|pre-crime|internet/, '<path d="M108 112q92-78 184 0-92 78-184 0Z"/><circle cx="200" cy="112" r="32"/><circle cx="200" cy="112" r="12"/><path d="M96 60V36h28M304 60V36h-28M96 164v24h28M304 164v24h-28"/>'],
   [/./, '<path d="M200 36 292 188H108Z"/><path d="M164 134q36-32 72 0-36 32-72 0Z"/><circle cx="200" cy="134" r="10"/><path d="M200 22V8M108 70 92 60M292 70l16-10"/>']
 ];
 function dibujo(a) {
